@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3d0812">
+<title>Madhukar &amp; Kavya | Full-screen Invitation</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Poppins:wght@300;400;500&family=Noto+Serif+Telugu:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ====== PALETTE: edit these to re-theme ====== */
+  :root{
+    --maroon:#5c0f1c;
+    --maroon-deep:#3d0812;
+    --maroon-soft:#7a1b2b;
+    --gold:#c9a24b;
+    --gold-light:#e8cf8f;
+    --ivory:#fbf5e9;
+    --cream:#f3e8d0;
+    --leaf:#2f5a3e;
+    --marigold:#e89a1c;
+    --ink:#3a2a28;
+    --serif:'Cormorant Garamond', Georgia, serif;
+    --sans:'Poppins', system-ui, sans-serif;
+    --telugu:'Noto Serif Telugu', serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--maroon-deep);color:var(--ivory);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  body.hideui{cursor:none}
+  img{max-width:100%;display:block}
+
+  /* ---------- background layers ---------- */
+  .bgfx{
+    position:fixed;inset:0;z-index:0;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(201,162,75,.28), transparent 60%),
+      radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.4), transparent 60%),
+      linear-gradient(170deg,var(--maroon-soft),var(--maroon) 45%,var(--maroon-deep));
+  }
+  .bgfx::before{
+    content:"";position:absolute;inset:0;opacity:.09;
+    background-image:
+      radial-gradient(circle at 50% 50%, var(--gold-light) 1.5px, transparent 2px),
+      radial-gradient(circle at 0 0, var(--gold-light) 1px, transparent 1.5px);
+    background-size:36px 36px;background-position:0 0, 18px 18px;
+  }
+  .mandala-wrap{position:absolute;pointer-events:none}
+  .mandala-wrap.center{left:50%;top:50%;width:min(140vw,140vh,900px);aspect-ratio:1;transform:translate(-50%,-50%)}
+  .mandala-wrap.bl{left:-130px;bottom:-130px;width:320px;aspect-ratio:1}
+  .mandala-wrap.br{right:-130px;bottom:-130px;width:320px;aspect-ratio:1}
+  .mandala{width:100%;height:100%;color:var(--gold);opacity:.2;animation:spin 140s linear infinite}
+  .mandala svg{width:100%;height:100%;display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spark{
+    position:absolute;pointer-events:none;background:var(--gold-light);
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation:twinkle 3s ease-in-out infinite;opacity:0;
+  }
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
+
+  .petals{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+  .petal{
+    position:absolute;top:-30px;width:12px;height:16px;border-radius:70% 0 70% 0;
+    background:radial-gradient(circle at 30% 30%,#ffd27a,var(--marigold));
+    opacity:.8;animation:fall linear infinite;
+  }
+  @keyframes fall{0%{transform:translate3d(0,-30px,0) rotate(0)}100%{transform:translate3d(var(--drift),110vh,0) rotate(540deg)}}
+
+  /* fixed gold frame + toran over every scene */
+  .frame-fixed{position:fixed;inset:98px 14px 14px;border:1px solid rgba(201,162,75,.6);z-index:5;pointer-events:none}
+  .frame-fixed::after{content:"";position:absolute;inset:5px;border:1px dashed rgba(201,162,75,.3)}
+  .corner{position:absolute;width:44px;height:44px;color:var(--gold);pointer-events:none}
+  .corner.tl{top:-2px;left:-2px}
+  .corner.tr{top:-2px;right:-2px;transform:scaleX(-1)}
+  .corner.bl{bottom:-2px;left:-2px;transform:scaleY(-1)}
+  .corner.br{bottom:-2px;right:-2px;transform:scale(-1,-1)}
+  .toran{position:fixed;top:0;left:0;width:100%;height:92px;z-index:6;pointer-events:none}
+
+  /* ---------- scenes ---------- */
+  .stage{position:fixed;inset:0;z-index:1}
+  .scene{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:108px 30px 70px;opacity:0;visibility:hidden;transition:opacity 1s ease, visibility 1s;
+  }
+  .scene.active{opacity:1;visibility:visible}
+  .a{opacity:0}
+  .scene.active .a{animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,.2s)}
+  .scene.active .a.pop{animation-name:pop}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+  .eyebrow{font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,5.6vh,2.8rem);line-height:1.15;color:var(--gold-light);margin:6px 0 2px}
+  .telugu{font-family:var(--telugu);color:var(--gold-light)}
+  .lotus{fill:var(--gold);filter:drop-shadow(0 0 8px rgba(201,162,75,.5))}
+  .divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 14px;width:min(300px,70vw)}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .divider::after{transform:scaleX(-1)}
+  .divider svg{width:44px;height:28px;fill:var(--gold)}
+  .divider i{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}
+
+  /* 1: cover */
+  .invocation{font-size:1rem;letter-spacing:.04em}
+  .shubha{font-family:var(--telugu);color:var(--gold);font-size:1.5rem;margin-top:4px}
+  .cover-lotus{width:70px;height:46px;margin:8px auto 0;display:block}
+  .names{
+    font-family:var(--serif);font-weight:500;line-height:1.05;margin:10px 0 4px;
+    font-size:clamp(2.6rem,min(14vw,11vh),5.6rem);
+    background:linear-gradient(100deg,#a9822f 0%,#f7e3a5 25%,var(--gold) 50%,#f7e3a5 75%,#a9822f 100%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 7s linear infinite;
+  }
+  .names .amp{display:block;font-style:italic;font-size:.45em;color:var(--gold-light);-webkit-text-fill-color:var(--gold-light);margin:2px 0}
+  @keyframes shine{from{background-position:0 0}to{background-position:-220% 0}}
+  .scene.active .names.a{animation:pop 1.2s cubic-bezier(.2,.7,.2,1) var(--d,.2s) forwards, shine 7s linear infinite}
+  .welcome{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,3vh,1.35rem);color:var(--cream);max-width:520px}
+  .date-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px}
+  .hero-date{padding:10px 24px;border:1px solid var(--gold);border-radius:60px;font-family:var(--serif);font-size:1.35rem;letter-spacing:.08em;color:var(--gold-light);background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 3px rgba(201,162,75,.12)}
+  .diya{width:36px;height:33px;filter:drop-shadow(0 0 8px rgba(255,185,56,.85));flex:none}
+  .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 1.6s ease-in-out infinite}
+  .diya.r .flame{animation-delay:-.8s}
+  @keyframes flicker{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.9,1.1) rotate(2deg)}}
+
+  /* 2: invite */
+  .frame-wrap{width:min(86vw,560px,calc(34vh * 1.5));margin:6px auto 14px}
+  .pframe{position:relative;padding:9px;border-radius:5px;background:linear-gradient(135deg,#f6e2a6,#c9a24b 40%,#9c7626 58%,#ecd596);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .pframe .inner{position:relative;aspect-ratio:3/2;border:3px solid var(--ivory);overflow:hidden;background:linear-gradient(135deg,var(--maroon-soft),var(--maroon-deep) 60%,#8a6a22)}
+  .pframe img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .pframe .ph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;color:var(--gold-light);font-size:.75rem;letter-spacing:.1em;padding:8px}
+  .pframe .ph b{font-family:var(--serif);font-size:1.3rem;letter-spacing:0}
+  .pframe.missing img{display:none}.pframe.missing .ph{display:flex}
+  .pframe .corner{width:34px;height:34px;color:var(--gold-light);filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+  .pframe .corner.tl{top:5px;left:5px}.pframe .corner.tr{top:5px;right:5px}.pframe .corner.bl{bottom:5px;left:5px}.pframe .corner.br{bottom:5px;right:5px}
+  .crown{position:absolute;left:50%;top:-26px;width:62px;height:40px;margin-left:-31px;fill:var(--gold);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));z-index:5}
+  .invite-text{font-family:var(--serif);font-size:clamp(1.05rem,2.7vh,1.25rem);color:var(--cream);max-width:480px;line-height:1.4;margin-top:10px}
+  .host{font-family:var(--serif);font-size:clamp(1.4rem,3.8vh,1.8rem);font-weight:600;color:var(--gold-light);margin-top:8px}
+  .host-sub{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.1rem}
+
+  /* 3-5: photo scenes */
+  .pscene{padding:0;justify-content:flex-end}
+  .pscene .bgimg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(135deg,var(--maroon-soft),var(--gold))}
+  .pscene .bgimg img{width:100%;height:100%;object-fit:cover;object-position:center 25%;transform:scale(1.02)}
+  .pscene.active .bgimg img{animation:kb 8s ease-out forwards}
+  @keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.15) translate(-1.5%,-1%)}}
+  .pscene .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(40,6,14,.92),rgba(40,6,14,.1) 48%,rgba(40,6,14,.35))}
+  .pscene .cap{position:relative;z-index:2;padding:0 30px 88px}
+  .pscene .cap .big{font-family:var(--serif);font-style:italic;font-size:clamp(2rem,6vh,2.9rem);color:var(--gold-light);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+  .pscene .cap .small{font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;color:var(--ivory);opacity:.85;margin-top:4px}
+  .pscene .ph{display:none;position:absolute;top:42%;left:0;right:0;text-align:center;color:var(--ivory);font-size:.8rem;letter-spacing:.1em;z-index:2}
+  .pscene .ph b{display:block;font-family:var(--serif);font-size:1.5rem;letter-spacing:0}
+  .pscene.missing .bgimg img{display:none}.pscene.missing .ph{display:block}
+
+  /* 6: event card */
+  .card{position:relative;margin-top:14px;width:min(88vw,440px);background:var(--ivory);color:var(--ink);border-radius:16px;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .card::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold);border-radius:11px;pointer-events:none}
+  .card .corner{width:32px;height:32px}
+  .card .corner.tl{top:5px;left:5px}.card .corner.tr{top:5px;right:5px}.card .corner.bl{bottom:5px;left:5px}.card .corner.br{bottom:5px;right:5px}
+  .row{padding:8px 0;border-bottom:1px solid rgba(201,162,75,.35)}
+  .row:last-of-type{border-bottom:none}
+  .row .k{font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  .row .v{font-family:var(--serif);font-size:clamp(1.25rem,3.4vh,1.55rem);font-weight:600;color:var(--maroon);line-height:1.2}
+  .row .s{font-size:.8rem;color:#6b5855}
+  .lunch{margin-top:6px;font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--leaf)}
+
+  /* closing */
+  .close-names{font-family:var(--serif);font-style:italic;font-size:clamp(2.2rem,8vh,3.4rem);color:var(--gold);margin:8px 0 2px}
+  .close-line{font-family:var(--serif);font-size:1.35rem;color:var(--cream)}
+  .close-small{font-size:.78rem;letter-spacing:.2em;color:var(--cream);opacity:.85;margin-top:8px}
+
+  /* ---------- controls ---------- */
+  .progress{position:fixed;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-light));z-index:21}
+  .progress.run{animation:prog linear forwards}
+  @keyframes prog{from{width:0}to{width:100%}}
+  .ui{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .5s}
+  body.hideui .ui{opacity:0;pointer-events:none}
+  .dots{display:flex;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(232,207,143,.35);border:none;cursor:pointer;padding:0;transition:.3s}
+  .dot.on{background:var(--gold-light);transform:scale(1.4)}
+  .btns{display:flex;gap:12px}
+  .cbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);background:rgba(61,8,18,.75);color:var(--gold-light);display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px)}
+  .cbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cbtn svg .f{fill:currentColor;stroke:none}
+  .cbtn:active{transform:scale(.92)}
+
+  /* start overlay */
+  .start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+    background:linear-gradient(170deg,var(--maroon-soft),var(--maroon) 45%,var(--maroon-deep));transition:opacity .8s}
+  .start.gone{opacity:0;pointer-events:none}
+  .start .lotus{width:80px;height:52px}
+  .start h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.4rem,11vw,4rem);color:var(--gold);margin:12px 0 4px}
+  .start p{font-family:var(--serif);font-style:italic;color:var(--cream);font-size:1.2rem}
+  .go{margin-top:28px;padding:15px 30px;border:none;border-radius:50px;cursor:pointer;font-family:var(--sans);font-size:.9rem;font-weight:500;letter-spacing:.1em;
+    background:linear-gradient(135deg,#e8cf8f,var(--gold));color:var(--maroon-deep);box-shadow:0 8px 20px rgba(201,162,75,.4)}
+  .tip{margin-top:20px;font-family:var(--sans)!important;font-style:normal!important;font-size:.72rem!important;line-height:1.6;opacity:.7;max-width:320px}
+
+  /* narrow phones: keep the small caps lines on one line */
+  @media (max-width:420px){
+    .eyebrow{letter-spacing:.2em;font-size:.68rem}
+    .scene{padding-left:24px;padding-right:24px}
+  }
+  /* short screens (small phones, landscape): shrink the toran and tighten everything */
+  @media (max-height:700px){
+    .toran{height:74px}
+    .frame-fixed{inset:80px 12px 12px}
+    .scene{padding-top:88px;padding-bottom:58px}
+    .pscene{padding:0}
+    .pscene .cap{padding-bottom:70px}
+    .frame-wrap{width:min(80vw,560px,calc(27vh * 1.5));margin:4px auto 12px}
+    .crown{top:-22px;width:52px;height:34px;margin-left:-26px}
+    .cover-lotus{width:54px;height:36px;margin-top:4px}
+    .shubha{font-size:1.25rem}
+    .names{font-size:clamp(2.2rem,min(12vw,9.5vh),4.6rem)}
+    .welcome{font-size:1.05rem}
+    .date-row{margin-top:14px}
+    .hero-date{font-size:1.15rem;padding:8px 18px}
+    .diya{width:30px;height:27px}
+    h2{font-size:clamp(1.6rem,5vh,2.4rem)}
+    .divider{margin:4px auto 8px}
+    .invite-text{font-size:1.02rem}
+    .host{font-size:1.35rem;margin-top:6px}
+    .card{padding:16px 18px 12px}
+    .row{padding:6px 0}
+    .close-names{font-size:clamp(2rem,7vh,3rem)}
+    .ui{padding-bottom:calc(10px + env(safe-area-inset-bottom));gap:8px}
+    .cbtn{width:38px;height:38px}
+  }
+  @media (min-width:700px){
+    .toran{height:100px}
+    .frame-fixed{inset:108px 28px 28px}
+    .diya{width:44px;height:40px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01s!important;animation-iteration-count:1!important}
+    .petal,.spark{display:none}
+  }
+</style>
+</head>
+<body class="hideui">
+
+<!-- ornament library -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="lotus" viewBox="0 0 60 40">
+      <path d="M30 4 C23 15 23 28 30 37 C37 28 37 15 30 4Z"/>
+      <path d="M30 37 C16 35 8 27 6 16 C16 18 26 24 30 37Z"/>
+      <path d="M30 37 C44 35 52 27 54 16 C44 18 34 24 30 37Z"/>
+      <path d="M30 38 C12 40 2 35 0 28 C10 26 22 29 30 38Z" opacity=".75"/>
+      <path d="M30 38 C48 40 58 35 60 28 C50 26 38 29 30 38Z" opacity=".75"/>
+    </symbol>
+    <symbol id="corner" viewBox="0 0 60 60">
+      <path d="M2 58 V22 Q2 2 22 2 H58" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M9 58 V25 Q9 9 25 9 H58" fill="none" stroke="currentColor" stroke-width=".8" opacity=".7"/>
+      <path d="M18 18 q7 0 7 7 q0 -7 7 -7 q-7 0 -7 -7 q0 7 -7 7z" fill="currentColor"/>
+      <circle cx="6" cy="6" r="2.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="diya" viewBox="0 0 40 36">
+      <g class="flame"><path d="M20 1 C26 9 27 14 20 19 C13 14 14 9 20 1Z" fill="#ffb938"/><path d="M20 8 C23 12 23 15 20 17 C17 15 17 12 20 8Z" fill="#fff0b3"/></g>
+      <path d="M2 21 C2 31 11 35 20 35 C29 35 38 31 38 21 Q20 26 2 21Z" fill="#c9a24b"/>
+      <path d="M2 21 Q20 26 38 21" stroke="#e8cf8f" stroke-width="1.2" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- background -->
+<div class="bgfx">
+  <div class="mandala-wrap center"><div class="mandala"></div></div>
+  <div class="mandala-wrap bl"><div class="mandala"></div></div>
+  <div class="mandala-wrap br"><div class="mandala"></div></div>
+</div>
+
+<!-- scenes -->
+<main class="stage" id="stage">
+
+  <!-- 1. Cover -->
+  <section class="scene" data-dur="6000">
+    <div class="invocation telugu a" style="--d:.1s">ఓం శ్రీ గణేశాయ నమః</div>
+    <div class="shubha a" style="--d:.3s">శుభ వివాహం</div>
+    <svg class="lotus cover-lotus a" style="--d:.5s" viewBox="0 0 60 40"><use href="#lotus"/></svg>
+    <div class="eyebrow a" style="--d:.6s;margin-top:14px">The Wedding Of</div>
+    <h1 class="names a" style="--d:.8s">Madhukar<span class="amp">&amp;</span>Kavya</h1>
+    <p class="welcome a" style="--d:1.3s">Two hearts, one journey &mdash; with joy and your blessings, we begin it together.</p>
+    <div class="date-row a" style="--d:1.7s">
+      <svg class="diya"><use href="#diya"/></svg>
+      <div class="hero-date">13 &middot; 12 &middot; 2026</div>
+      <svg class="diya r"><use href="#diya"/></svg>
+    </div>
+  </section>
+
+  <!-- 2. Invitation + parents photo -->
+  <section class="scene" data-dur="6500">
+    <div class="eyebrow a" style="--d:.1s">With Blessings Of The Almighty</div>
+    <h2 class="a" style="--d:.3s">You Are Invited</h2>
+    <div class="divider a" style="--d:.5s"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+
+    <!-- PARENTS PHOTO (landscape): save as parents.jpg next to this file -->
+    <div class="frame-wrap a pop" style="--d:.7s">
+      <div class="pframe">
+        <svg class="crown" viewBox="0 0 60 40"><use href="#lotus"/></svg>
+        <div class="inner">
+          <img src="parents.jpg" alt="Bheemani Jaggaiah and Padma" onerror="this.closest('.pframe').classList.add('missing')">
+          <div class="ph"><b>parents.jpg</b>add your landscape photo here</div>
+          <svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg>
+          <svg class="corner bl"><use href="#corner"/></svg><svg class="corner br"><use href="#corner"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="host a" style="--d:1.2s">Bheemani Jaggaiah &amp; Padma</div>
+    <div class="host-sub a" style="--d:1.4s">with Kiran (Brother)</div>
+    <p class="invite-text a" style="--d:1.8s">invite you and your family to celebrate the wedding of our beloved Madhukar &amp; Kavya</p>
+  </section>
+
+  <!-- 3. Couple photo (photo2.jpg) -->
+  <section class="scene pscene" data-dur="4500">
+    <div class="bgimg"><img src="photo2.jpg" alt="Madhukar and Kavya" onerror="this.closest('.pscene').classList.add('missing')"></div>
+    <div class="shade"></div>
+    <div class="ph"><b>photo2.jpg</b>add your photo here</div>
+    <div class="cap"><div class="big a" style="--d:.4s">Together, forever.</div><div class="small a" style="--d:.7s">Madhukar &amp; Kavya</div></div>
+  </section>
+
+  <!-- 4. Event details -->
+  <section class="scene" data-dur="5500">
+    <div class="eyebrow a" style="--d:.1s">Save The Date</div>
+    <h2 class="a" style="--d:.3s">Wedding Details</h2>
+    <div class="card a pop" style="--d:.5s">
+      <svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg>
+      <svg class="corner bl"><use href="#corner"/></svg><svg class="corner br"><use href="#corner"/></svg>
+      <div class="row"><div class="k">Date</div><div class="v">Sunday, December 13, 2026</div></div>
+      <div class="row"><div class="k">Muhurtham</div><div class="v">8:15 AM</div></div>
+      <div class="row"><div class="k">Venue</div><div class="v">LG Gardens</div><div class="s">Maddulapally, Kataram &ndash; Garepalli</div></div>
+      <div class="lunch">Lunch follows 🍃</div>
+    </div>
+  </section>
+
+  <!-- 5. Closing -->
+  <section class="scene" data-dur="5500">
+    <svg class="lotus cover-lotus a" style="--d:.1s" viewBox="0 0 60 40"><use href="#lotus"/></svg>
+    <div class="close-line a" style="--d:.3s">Awaiting your gracious presence</div>
+    <div class="close-names a" style="--d:.6s">Madhukar &amp; Kavya</div>
+    <div class="close-small a" style="--d:.9s">13 DECEMBER 2026 &middot; LG GARDENS, KATARAM</div>
+    <div class="telugu a" style="--d:1.2s;margin-top:16px">మీ రాక మాకు ఆనందం</div>
+    <div class="date-row a" style="--d:1.5s">
+      <svg class="diya"><use href="#diya"/></svg>
+      <div class="close-small" style="margin:0">With love, the Bheemani family</div>
+      <svg class="diya r"><use href="#diya"/></svg>
+    </div>
+  </section>
+</main>
+
+<!-- toran, frame, petals -->
+<svg class="toran" preserveAspectRatio="xMidYMin slice" viewBox="0 0 400 100" aria-hidden="true">
+  <defs>
+    <pattern id="tor" width="80" height="100" patternUnits="userSpaceOnUse">
+      <path d="M20 8 C6 24 8 52 20 68 C32 52 34 24 20 8Z" fill="#2f5a3e" stroke="#c9a24b" stroke-width="1.2"/>
+      <path d="M20 12 L20 62" stroke="#c9a24b" stroke-width=".8" opacity=".7"/>
+      <path d="M20 68 V78" stroke="#c9a24b" stroke-width="1"/>
+      <circle cx="20" cy="82" r="4" fill="#c9a24b"/>
+      <circle cx="60" cy="20" r="9" fill="#e89a1c"/><circle cx="60" cy="20" r="5" fill="#ffc94d"/>
+      <circle cx="60" cy="40" r="8" fill="#e89a1c"/><circle cx="60" cy="40" r="4.5" fill="#ffc94d"/>
+      <circle cx="60" cy="58" r="7" fill="#e89a1c"/><circle cx="60" cy="58" r="3.5" fill="#ffc94d"/>
+      <path d="M60 65 V74" stroke="#c9a24b" stroke-width="1"/>
+      <path d="M51 92 C51 80 55 75 60 75 C65 75 69 80 69 92Z" fill="#c9a24b"/>
+      <path d="M51 92 H69" stroke="#e8cf8f" stroke-width="1.2"/>
+      <circle cx="60" cy="94.5" r="2.5" fill="#e8cf8f"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="400" height="7" fill="#c9a24b"/>
+  <rect x="0" y="7" width="400" height="93" fill="url(#tor)"/>
+</svg>
+<div class="frame-fixed">
+  <svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg>
+  <svg class="corner bl"><use href="#corner"/></svg><svg class="corner br"><use href="#corner"/></svg>
+</div>
+<div class="petals" id="petals"></div>
+
+<!-- controls -->
+<div class="progress" id="progress"></div>
+<div class="ui" id="ui">
+  <div class="dots" id="dots"></div>
+  <div class="btns">
+    <button class="cbtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg></button>
+    <button class="cbtn" id="play" aria-label="Play or pause"></button>
+    <button class="cbtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>
+    <button class="cbtn" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</div>
+
+<!-- start screen -->
+<div class="start" id="start">
+  <svg class="lotus" viewBox="0 0 60 40"><use href="#lotus"/></svg>
+  <h1>Madhukar &amp; Kavya</h1>
+  <p>13 December 2026</p>
+  <button class="go" id="go" type="button">&#9654;&nbsp; PLAY FULL SCREEN</button>
+  <p class="tip" id="tip">Tip: start your screen recorder first, then tap Play. The controls hide by themselves. Tap the screen to bring them back.</p>
+</div>
+
+<script>
+(function(){
+  /* ---------- mandalas ---------- */
+  function mandala(){
+    var s='<svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".7" aria-hidden="true">';
+    s+='<circle r="98"/><circle r="94" stroke-dasharray="1.5 3"/><circle r="62"/><circle r="22"/><circle r="8" fill="currentColor"/>';
+    var i;
+    for(i=0;i<24;i++) s+='<path transform="rotate('+(i*15)+')" d="M0 -94 C-7 -82 -7 -70 0 -62 C7 -70 7 -82 0 -94Z"/>';
+    for(i=0;i<12;i++) s+='<g transform="rotate('+(i*30+15)+')"><path d="M0 -60 C-10 -48 -10 -34 0 -24 C10 -34 10 -48 0 -60Z"/><circle cy="-42" r="2" fill="currentColor"/></g>';
+    for(i=0;i<8;i++) s+='<path transform="rotate('+(i*45)+')" d="M0 -22 L5 -13 L0 -4 L-5 -13Z"/>';
+    return s+'</svg>';
+  }
+  document.querySelectorAll('.mandala').forEach(function(n){ n.innerHTML = mandala(); });
+
+  /* ---------- petals & sparkles ---------- */
+  var petals = document.getElementById('petals'), bg = document.querySelector('.bgfx'), k;
+  for(k=0;k<16;k++){
+    var p=document.createElement('span'); p.className='petal';
+    p.style.left=(Math.random()*100)+'%';
+    p.style.setProperty('--drift',(Math.random()*80-40)+'px');
+    p.style.animationDuration=(9+Math.random()*9)+'s';
+    p.style.animationDelay=(-Math.random()*14)+'s';
+    petals.appendChild(p);
+  }
+  for(k=0;k<20;k++){
+    var sp=document.createElement('span'); sp.className='spark';
+    var sz=6+Math.random()*10; sp.style.width=sp.style.height=sz+'px';
+    sp.style.left=(Math.random()*96)+'%'; sp.style.top=(Math.random()*96)+'%';
+    sp.style.animationDuration=(2.5+Math.random()*3)+'s'; sp.style.animationDelay=(-Math.random()*5)+'s';
+    bg.appendChild(sp);
+  }
+
+  /* ---------- scene player ---------- */
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var idx=0, playing=false, timer=null, hideT=null;
+  var progress=document.getElementById('progress'), dotsEl=document.getElementById('dots');
+  var playBtn=document.getElementById('play'), fsBtn=document.getElementById('fs');
+  var ICON_PLAY='<svg viewBox="0 0 24 24"><path class="f" d="M8 5v14l11-7z"/></svg>';
+  var ICON_PAUSE='<svg viewBox="0 0 24 24"><rect class="f" x="6" y="5" width="4" height="14" rx="1"/><rect class="f" x="14" y="5" width="4" height="14" rx="1"/></svg>';
+
+  var dots=scenes.map(function(_,n){
+    var b=document.createElement('button'); b.className='dot'; b.setAttribute('aria-label','Scene '+(n+1));
+    b.addEventListener('click',function(){ show(n); if(playing) schedule(); });
+    dotsEl.appendChild(b); return b;
+  });
+  function dur(n){ return +scenes[n].dataset.dur||6500; }
+  function resetProgress(run){
+    progress.classList.remove('run'); void progress.offsetWidth;
+    if(run){ progress.style.animationDuration=dur(idx)+'ms'; progress.classList.add('run'); }
+  }
+  function show(n){
+    idx=(n+scenes.length)%scenes.length;
+    scenes.forEach(function(s,j){ s.classList.toggle('active',j===idx); });
+    dots.forEach(function(d,j){ d.classList.toggle('on',j===idx); });
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(!playing){ resetProgress(false); return; }
+    resetProgress(true);
+    timer=setTimeout(function(){
+      if(idx<scenes.length-1){ show(idx+1); schedule(); }
+      else { pause(); }
+    }, dur(idx));
+  }
+  function play(){
+    if(idx===scenes.length-1) show(0);
+    playing=true; playBtn.innerHTML=ICON_PAUSE; schedule(); armHide();
+  }
+  function pause(){
+    playing=false; clearTimeout(timer); resetProgress(false); playBtn.innerHTML=ICON_PLAY; showUI();
+  }
+  function next(){ show(idx+1); if(playing) schedule(); }
+  function prev(){ show(idx-1); if(playing) schedule(); }
+
+  /* auto-hiding controls */
+  function showUI(){ document.body.classList.remove('hideui'); clearTimeout(hideT); }
+  function armHide(){ clearTimeout(hideT); if(playing) hideT=setTimeout(function(){ document.body.classList.add('hideui'); },2500); }
+  function poke(){ showUI(); armHide(); }
+  ['pointermove','pointerdown','touchstart'].forEach(function(ev){ document.addEventListener(ev,poke,{passive:true}); });
+
+  /* full screen */
+  var de=document.documentElement;
+  var reqFS=de.requestFullscreen||de.webkitRequestFullscreen;
+  function inFS(){ return document.fullscreenElement||document.webkitFullscreenElement; }
+  function enterFS(){ if(!reqFS) return; try{ var r=reqFS.call(de); if(r&&r.catch) r.catch(function(){}); }catch(e){} }
+  function exitFS(){ var f=document.exitFullscreen||document.webkitExitFullscreen; if(f){ try{ f.call(document); }catch(e){} } }
+  function toggleFS(){ inFS()?exitFS():enterFS(); }
+  if(!reqFS){
+    fsBtn.style.display='none';
+    document.getElementById('tip').textContent='iPhone tip: tap Share, then "Add to Home Screen", and open it from the home screen for true full screen. Or just start your screen recorder, then tap Play.';
+  }
+
+  /* buttons */
+  playBtn.innerHTML=ICON_PLAY;
+  playBtn.addEventListener('click',function(){ playing?pause():play(); });
+  document.getElementById('next').addEventListener('click',next);
+  document.getElementById('prev').addEventListener('click',prev);
+  fsBtn.addEventListener('click',toggleFS);
+  document.getElementById('go').addEventListener('click',function(){
+    document.getElementById('start').classList.add('gone');
+    enterFS(); show(0); setTimeout(play,350);
+  });
+
+  /* keyboard + swipe */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight') next();
+    else if(e.key==='ArrowLeft') prev();
+    else if(e.key===' '){ e.preventDefault(); playing?pause():play(); }
+    else if(e.key==='f'||e.key==='F') toggleFS();
+    else if(e.key==='r'||e.key==='R'){ show(0); play(); }
+  });
+  var sx=null;
+  document.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(sx===null) return; var dx=e.changedTouches[0].clientX-sx; sx=null;
+    if(Math.abs(dx)>60){ dx<0?next():prev(); }
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
